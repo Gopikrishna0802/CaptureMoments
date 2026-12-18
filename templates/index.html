@@ -1,0 +1,718 @@
+{% extends "base.html" %}
+{% block title %}CaptureMoments — Discover & Book Top Indian Photographers{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    padding: 68px 0 56px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(232, 207, 194, 0.55), transparent 45%),
+      radial-gradient(circle at 12% 75%, rgba(216, 195, 165, 0.45), transparent 48%),
+      var(--ivory);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 42px;
+    align-items: center;
+  }
+
+  .hero-title {
+    font-size: clamp(2.1rem, 4.3vw, 3.35rem);
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .hero-quote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--dark-brown-soft);
+    border-left: 3px solid var(--taupe);
+    padding-left: 16px;
+    margin: 20px 0 26px;
+  }
+
+  .hero-collage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .hero-photo {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-soft);
+    background: var(--beige);
+    aspect-ratio: 4 / 5;
+  }
+
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .hero-photo:hover img {
+    transform: scale(1.04);
+  }
+
+  .hero-photo-tall {
+    transform: translateY(-14px);
+  }
+
+  .hero-photo-low {
+    transform: translateY(14px);
+  }
+
+  .stats-strip {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .stat-item strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.45rem;
+    color: var(--dark-brown);
+  }
+
+  .stat-item span {
+    font-size: 0.8rem;
+    color: var(--taupe);
+  }
+
+  /* Filter Panel */
+  .filter-card {
+    padding: 26px;
+    background: var(--card-bg);
+    margin-bottom: 32px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Photographer Card */
+  .photographer-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .p-thumb-strip {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 4px;
+    height: 220px;
+    background: var(--beige);
+    position: relative;
+  }
+
+  .p-thumb-strip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .p-thumb-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 4px;
+    height: 220px;
+  }
+
+  .p-exp-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(59, 48, 42, 0.88);
+    color: var(--ivory);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    backdrop-filter: blur(6px);
+  }
+
+  .p-rating-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(248, 243, 237, 0.94);
+    color: var(--dark-brown);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border-soft);
+  }
+
+  .p-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .p-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .p-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--dark-brown);
+  }
+
+  .p-meta {
+    font-size: 0.84rem;
+    color: var(--taupe);
+  }
+
+  .p-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .p-price-row {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Portfolio Masonry-like Grid */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .gallery-item {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.06);
+  }
+
+  .gallery-caption {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 14px;
+    background: linear-gradient(transparent, rgba(59, 48, 42, 0.86));
+    color: var(--ivory);
+  }
+
+  /* Quotes Banner */
+  .quote-banner {
+    background: linear-gradient(135deg, var(--beige), var(--nude-peach));
+    border-radius: var(--radius-lg);
+    padding: 38px 32px;
+    border: 1px solid var(--border-soft);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Floating Compare Bar */
+  .compare-bar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark-brown);
+    color: var(--ivory);
+    padding: 12px 22px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-md);
+    display: none;
+    align-items: center;
+    gap: 16px;
+    z-index: 90;
+  }
+
+  .compare-bar.active {
+    display: flex;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 600px) {
+    .filter-grid, .gallery-grid { grid-template-columns: 1fr; }
+    .hero-photo-tall, .hero-photo-low { transform: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Luxury Indian Photography Discovery</span>
+      <h1 class="hero-title">
+        Timeless Indian Stories, Framed With Studio Grace.
+      </h1>
+      <p style="font-size:1.05rem; color:var(--dark-brown-soft); margin-bottom:8px;">
+        Discover, compare, review, and book vetted Indian photographers for weddings, pre-wedding shoots, engagements, birthdays, fashion, portraits, and product campaigns.
+      </p>
+      <blockquote class="hero-quote">
+        "Every picture tells a story. Let us help you capture yours."
+      </blockquote>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="#discover" class="btn btn-primary">Explore Photographers</a>
+        <a href="{{ url_for('register', role='photographer') }}" class="btn btn-secondary">Register as Photographer</a>
+        <a href="{{ url_for('compare_photographers') }}" class="btn btn-outline">Compare Packages</a>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-item">
+          <strong>{{ total_photographers }}+ Studios</strong>
+          <span>Verified &amp; Demo Artists</span>
+        </div>
+        <div class="stat-item">
+          <strong>₹14,000+</strong>
+          <span>Transparent 4hr &amp; 9hr INR Packages</span>
+        </div>
+        <div class="stat-item">
+          <strong>Max 3 / Day</strong>
+          <span>Guaranteed Shoot Quality Limit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-collage">
+      <div class="hero-photo hero-photo-tall">
+        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80"
+             alt="Indian Wedding Celebration" onerror="cmFallbackImg(this, 'Indian Wedding Heritage')" />
+      </div>
+      <div class="hero-photo hero-photo-low">
+        <img src="https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=800&q=80"
+             alt="Bridal Portrait Studio" onerror="cmFallbackImg(this, 'Bridal Fine Art Portrait')" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Introduction & Photography Quotes -->
+<section class="section">
+  <div class="container">
+    <div class="quote-banner">
+      <span class="eyebrow">Welcome to CaptureMoments</span>
+      <h2 class="section-title" style="margin-bottom:14px;">
+        "Photography is the art of preserving moments that time cannot bring back."
+      </h2>
+      <p style="max-width:760px; margin:0 auto 14px; color:var(--dark-brown-soft);">
+        Crafted for celebrations across Hyderabad, Bengaluru, Chennai, Mumbai, Vijayawada, Tirupati, and beyond, CaptureMoments brings together experienced artists, transparent INR packages (4-hour and 9-hour sessions), authentic completed-shoot reviews, and guaranteed daily booking availability.
+      </p>
+      <p style="font-family:'Playfair Display', serif; font-size:1.1rem; color:var(--dark-brown); margin:0;">
+        — "A photograph captures a moment; a memory keeps it forever."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Most Experienced Photographers -->
+<section id="experienced" class="section section-tinted">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Featured Senior Artists</span>
+      <h2 class="section-title">Most Experienced Photographers</h2>
+      <p class="section-subtitle">
+        Lead visual storytellers with years of Indian wedding, editorial, and cultural celebration mastery.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      {% for p in most_experienced %}
+        <article class="card card-hover photographer-card">
+          <div class="p-thumb-strip">
+            {% set photos = p.portfolio_photos or [] %}
+            <img src="{{ photos[0].url if photos|length > 0 else '' }}"
+                 alt="{{ p.name }}"
+                 onerror="cmFallbackImg(this, '{{ p.name }}')" />
+            <div class="p-thumb-stack">
+              <img src="{{ photos[1].url if photos|length > 1 else (photos[0].url if photos|length > 0 else '') }}"
+                   alt="{{ p.name }} sample 2"
+                   onerror="cmFallbackImg(this, '{{ p.specializations[0] if p.specializations else 'Studio' }}')" />
+              <img src="{{ photos[2].url if photos|length > 2 else (photos[0].url if photos|length > 0 else '') }}"
+                   alt="{{ p.name }} sample 3"
+                   onerror="cmFallbackImg(this, '{{ p.location }}')" />
+            </div>
+            <span class="p-exp-pill">{{ p.experience_years }} yrs exp</span>
+            <span class="p-rating-pill">★ {{ p.avg_rating }} ({{ p.review_count }})</span>
+          </div>
+
+          <div class="p-body">
+            <div class="p-name-row">
+              <div>
+                <h3 class="p-name person-name">
+                  {{ p.name }}
+                  {% set gsym = p.gender|gender_symbol %}
+                  {% if gsym %}<span title="Self-declared gender">{{ gsym }}</span>{% endif %}
+                </h3>
+                <div class="p-meta">📍 {{ p.location }}, India</div>
+              </div>
+              {% if p.is_demo %}
+                <span class="badge badge-demo">Demo Profile</span>
+              {% endif %}
+            </div>
+
+            <div class="p-tags">
+              {% for spec in p.specializations[:3] %}
+                <span class="badge">{{ spec }}</span>
+              {% endfor %}
+            </div>
+
+            <p style="font-size:0.86rem; color:var(--dark-brown-soft); margin:4px 0;">
+              {{ p.bio[:115] }}{% if p.bio|length > 115 %}...{% endif %}
+            </p>
+
+            <div class="p-price-row">
+              <div>
+                <span style="font-size:0.75rem; color:var(--taupe); display:block;">Starting (4 hrs)</span>
+                <strong style="font-size:1.08rem;">{{ p.price_4hr|inr }}</strong>
+              </div>
+              <a href="{{ url_for('photographer_profile', photographer_id=p.photographer_id) }}" class="btn btn-primary btn-sm">
+                View Profile
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Customer Search & Requirement Filters -->
+<section id="discover" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Tailored Discovery</span>
+      <h2 class="section-title">Find Your Ideal Photographer</h2>
+      <p class="section-subtitle">
+        Filter by Indian city, occasion, photography style, required date availability, INR budget, duration, experience, and rating.
+      </p>
+    </div>
+
+    <form method="GET" action="{{ url_for('index') }}#discover" class="card filter-card">
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="f_q">Search Name or Keyword</label>
+          <input id="f_q" type="text" name="q" value="{{ filters.q }}" placeholder="e.g., Arjun, Candid, Bridal..." />
+        </div>
+
+        <div class="form-group">
+          <label for="f_location">Preferred Location</label>
+          <select id="f_location" name="location">
+            <option value="">All Indian Cities</option>
+            {% for loc in indian_locations %}
+              <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_category">Event Category</label>
+          <select id="f_category" name="category">
+            <option value="">All Occasions</option>
+            {% for cat in event_categories %}
+              <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_style">Photography Style</label>
+          <select id="f_style" name="style">
+            <option value="">All Styles</option>
+            {% for st in photography_styles %}
+              <option value="{{ st }}" {% if filters.style == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_date">Required Shoot Date</label>
+          <input id="f_date" type="date" name="event_date" value="{{ filters.event_date }}" min="{{ today_iso }}" />
+        </div>
+
+        <div class="form-group">
+          <label for="f_duration">Session Duration</label>
+          <select id="f_duration" name="duration">
+            <option value="" {% if not filters.duration %}selected{% endif %}>4 Hours or 9 Hours</option>
+            <option value="4" {% if filters.duration == '4' %}selected{% endif %}>4 Hours Session</option>
+            <option value="9" {% if filters.duration == '9' %}selected{% endif %}>9 Hours Session</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_budget">Budget Range (INR ₹)</label>
+          <select id="f_budget" name="budget">
+            <option value="">Any Budget</option>
+            <option value="under_20k" {% if filters.budget == 'under_20k' %}selected{% endif %}>Up to ₹20,000</option>
+            <option value="20k_40k" {% if filters.budget == '20k_40k' %}selected{% endif %}>₹20,000 – ₹40,000</option>
+            <option value="40k_60k" {% if filters.budget == '40k_60k' %}selected{% endif %}>₹40,000 – ₹60,000</option>
+            <option value="above_60k" {% if filters.budget == 'above_60k' %}selected{% endif %}>₹60,000 &amp; Above</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_exp">Minimum Experience</label>
+          <select id="f_exp" name="min_experience">
+            <option value="">Any Experience</option>
+            <option value="3" {% if filters.min_experience == '3' %}selected{% endif %}>3+ Years</option>
+            <option value="5" {% if filters.min_experience == '5' %}selected{% endif %}>5+ Years</option>
+            <option value="8" {% if filters.min_experience == '8' %}selected{% endif %}>8+ Years</option>
+            <option value="10" {% if filters.min_experience == '10' %}selected{% endif %}>10+ Years</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f_rating">Minimum Star Rating</label>
+          <select id="f_rating" name="min_rating">
+            <option value="">Any Rating</option>
+            <option value="3.5" {% if filters.min_rating == '3.5' %}selected{% endif %}>★ 3.5 &amp; Above</option>
+            <option value="4.0" {% if filters.min_rating == '4.0' %}selected{% endif %}>★ 4.0 &amp; Above</option>
+            <option value="4.5" {% if filters.min_rating == '4.5' %}selected{% endif %}>★ 4.5 &amp; Above</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column: span 3; display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Search Photographers</button>
+          {% if has_active_filters %}
+            <a href="{{ url_for('index') }}#discover" class="btn btn-outline">Clear Filters</a>
+          {% endif %}
+          <span style="font-size:0.84rem; color:var(--taupe); margin-left:auto;">
+            Showing <strong>{{ photographers|length }}</strong> matching photographer(s)
+          </span>
+        </div>
+      </div>
+    </form>
+
+    {% if photographers %}
+      <div class="grid-3">
+        {% for p in photographers %}
+          <article class="card card-hover photographer-card">
+            <div class="p-thumb-strip">
+              {% set photos = p.portfolio_photos or [] %}
+              <img src="{{ photos[0].url if photos|length > 0 else '' }}"
+                   alt="{{ p.name }}"
+                   onerror="cmFallbackImg(this, '{{ p.name }}')" />
+              <div class="p-thumb-stack">
+                <img src="{{ photos[1].url if photos|length > 1 else (photos[0].url if photos|length > 0 else '') }}"
+                     alt="{{ p.name }} gallery"
+                     onerror="cmFallbackImg(this, '{{ p.location }}')" />
+                <img src="{{ photos[2].url if photos|length > 2 else (photos[0].url if photos|length > 0 else '') }}"
+                     alt="{{ p.name }} studio"
+                     onerror="cmFallbackImg(this, '{{ p.specializations[0] if p.specializations else 'Capture' }}')" />
+              </div>
+              <span class="p-exp-pill">{{ p.experience_years }} yrs exp</span>
+              <span class="p-rating-pill">★ {{ p.avg_rating }} ({{ p.review_count }})</span>
+            </div>
+
+            <div class="p-body">
+              <div class="p-name-row">
+                <div>
+                  <h3 class="p-name person-name">
+                    {{ p.name }}
+                    {% set gsym = p.gender|gender_symbol %}
+                    {% if gsym %}<span>{{ gsym }}</span>{% endif %}
+                  </h3>
+                  <div class="p-meta">📍 {{ p.location }} &middot; {{ p.styles|join(', ') }}</div>
+                </div>
+                {% if p.is_demo %}
+                  <span class="badge badge-demo">Demo</span>
+                {% endif %}
+              </div>
+
+              <div class="p-tags">
+                {% for spec in p.specializations %}
+                  <span class="badge">{{ spec }}</span>
+                {% endfor %}
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--dark-brown-soft); background:var(--ivory); padding:8px 12px; border-radius:var(--radius-sm);">
+                <span>4 Hours: <strong>{{ p.price_4hr|inr }}</strong></span>
+                <span>9 Hours: <strong>{{ p.price_9hr|inr }}</strong></span>
+              </div>
+
+              <div class="p-price-row">
+                <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:0.82rem; cursor:pointer;">
+                  <input type="checkbox" class="compare-check" value="{{ p.photographer_id }}" data-name="{{ p.name }}" style="width:auto;" />
+                  Compare
+                </label>
+                <a href="{{ url_for('photographer_profile', photographer_id=p.photographer_id, check_date=filters.event_date or today_iso) }}"
+                   class="btn btn-primary btn-sm">
+                  View &amp; Book
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="padding:40px; text-align:center;">
+        <h3>No photographers match those exact filters</h3>
+        <p style="color:var(--dark-brown-soft);">Try widening your budget range, date, or city filter to explore more talented Indian studios.</p>
+        <a href="{{ url_for('index') }}#discover" class="btn btn-secondary">Clear All Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Sample Portfolio Photographs -->
+<section id="portfolio" class="section section-tinted">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Curated Visual Archive</span>
+      <h2 class="section-title">Sample Portfolio Photographs</h2>
+      <p class="section-subtitle">
+        A glimpse into demonstration portfolios crafted across India's finest celebrations and studios.
+      </p>
+    </div>
+
+    <div class="gallery-grid">
+      {% for item in sample_gallery %}
+        <a href="{{ url_for('photographer_profile', photographer_id=item.photographer_id) }}" class="gallery-item">
+          <img src="{{ item.url }}" alt="{{ item.title }}" onerror="cmFallbackImg(this)" />
+          <div class="gallery-caption">
+            <span class="badge" style="background:rgba(248,243,237,0.9); margin-bottom:6px;">{{ item.category }}</span>
+            <div style="font-family:'Playfair Display', serif; font-size:1.05rem;">{{ item.title }}</div>
+            <div style="font-size:0.78rem; color:var(--champagne);">
+              by <span class="person-name">{{ item.photographer_name }}</span> &middot; {{ item.location }}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Verified Stories</span>
+      <h2 class="section-title">Customer Testimonials</h2>
+      <p class="section-subtitle">
+        Reviews come exclusively from completed bookings. Sample testimonials below are labelled for demonstration.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      {% for t in testimonials %}
+        <div class="card" style="padding:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="color:#b88635; font-size:1rem;">
+              {% for _ in range(t.rating|int) %}★{% endfor %}{% for _ in range(5 - (t.rating|int)) %}☆{% endfor %}
+            </div>
+            {% if t.is_demo %}
+              <span class="badge badge-demo">Demonstration Review</span>
+            {% endif %}
+          </div>
+          <p style="font-size:0.96rem; color:var(--dark-brown); margin-bottom:14px;">
+            "{{ t.comment }}"
+          </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:var(--taupe);">
+            <span>
+              <strong class="person-name" style="color:var(--dark-brown);">{{ t.customer_name }}</strong>
+              for <span class="person-name">{{ t.photographer_name }}</span>
+            </span>
+            <span>{{ t.review_date|in_date }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Floating Comparison Bar -->
+<div id="compareBar" class="compare-bar">
+  <span id="compareCountText">0 selected</span>
+  <button type="button" id="compareGoBtn" class="btn btn-secondary btn-sm">Compare Side-by-Side</button>
+  <button type="button" id="compareClearBtn" class="btn btn-outline btn-sm" style="color:var(--ivory); border-color:var(--champagne);">Clear</button>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const checks = document.querySelectorAll('.compare-check');
+    const bar = document.getElementById('compareBar');
+    const countText = document.getElementById('compareCountText');
+    const goBtn = document.getElementById('compareGoBtn');
+    const clearBtn = document.getElementById('compareClearBtn');
+
+    function updateBar() {
+      const selected = Array.from(checks).filter(c => c.checked);
+      if (selected.length > 3) {
+        alert('You can compare up to 3 photographers at a time.');
+        selected[selected.length - 1].checked = false;
+        return updateBar();
+      }
+      if (selected.length >= 1) {
+        bar.classList.add('active');
+        countText.textContent = selected.length + ' photographer(s) selected';
+      } else {
+        bar.classList.remove('active');
+      }
+    }
+
+    checks.forEach(c => c.addEventListener('change', updateBar));
+
+    if (goBtn) {
+      goBtn.addEventListener('click', function () {
+        const ids = Array.from(checks).filter(c => c.checked).map(c => c.value);
+        if (ids.length === 0) return;
+        window.location.href = "{{ url_for('compare_photographers') }}?ids_csv=" + encodeURIComponent(ids.join(','));
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        checks.forEach(c => { c.checked = false; });
+        updateBar();
+      });
+    }
+  })();
+</script>
+{% endblock %}

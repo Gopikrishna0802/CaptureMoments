@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Header -->
+    <div class="card" style="padding:26px; margin-bottom:26px; background:linear-gradient(135deg, rgba(232,220,207,0.6), rgba(232,207,194,0.35));">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="eyebrow">Customer Dashboard</span>
+          <h1 style="font-size:2rem; margin-bottom:4px;">
+            Welcome, <span class="person-name">{{ customer.name }}</span>
+          </h1>
+          <p style="margin:0; font-size:0.9rem; color:var(--dark-brown-soft);">
+            ✉ {{ customer.email or 'No recovery email linked' }} &middot; 📞 {{ customer.mobile }} &middot; 📍 {{ customer.city or 'India' }}
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('index') }}#discover" class="btn btn-primary btn-sm">Find Photographers</a>
+          <a href="{{ url_for('compare_photographers') }}" class="btn btn-outline btn-sm">Compare Studios</a>
+          <a href="{{ url_for('contact') }}" class="btn btn-secondary btn-sm">Contact Admin</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="card" style="padding:20px;">
+        <span style="font-size:0.82rem; color:var(--taupe);">Total Bookings</span>
+        <div style="font-family:'Playfair Display', serif; font-size:2rem; font-weight:700;">{{ all_bookings|length }}</div>
+      </div>
+      <div class="card" style="padding:20px;">
+        <span style="font-size:0.82rem; color:var(--taupe);">Upcoming (Pending / Confirmed)</span>
+        <div style="font-family:'Playfair Display', serif; font-size:2rem; font-weight:700;">{{ upcoming_bookings|length }}</div>
+      </div>
+      <div class="card" style="padding:20px;">
+        <span style="font-size:0.82rem; color:var(--taupe);">Past &amp; Completed</span>
+        <div style="font-family:'Playfair Display', serif; font-size:2rem; font-weight:700;">{{ history_bookings|length }}</div>
+      </div>
+    </div>
+
+    <!-- Notifications Feed -->
+    {% if notifications %}
+      <div class="card" style="padding:22px; margin-bottom:28px;">
+        <h2 style="font-size:1.35rem; margin-bottom:12px;">Recent Notifications (SNS &amp; Status Updates)</h2>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          {% for n in notifications[:5] %}
+            <div style="padding:10px 14px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div>
+                <strong>{{ n.title }}:</strong>
+                <span style="font-size:0.88rem; color:var(--dark-brown-soft);">{{ n.message }}</span>
+              </div>
+              <small style="color:var(--taupe);">{{ n.created_at }}</small>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Upcoming Bookings -->
+    <div class="card" style="padding:24px; margin-bottom:28px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">Upcoming Bookings</h2>
+      {% if upcoming_bookings %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Photographer</th>
+                <th>Occasion &amp; Style</th>
+                <th>Location</th>
+                <th>Shoot Date</th>
+                <th>Package</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in upcoming_bookings %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('photographer_profile', photographer_id=b.photographer_id) }}" style="text-decoration:underline; font-weight:600;">
+                      <span class="person-name">{{ b.photographer_name }}</span>
+                    </a>
+                    <div style="font-size:0.78rem; color:var(--taupe);">{{ b.photographer_email }}</div>
+                  </td>
+                  <td>{{ b.event_category }}<div style="font-size:0.78rem; color:var(--taupe);">{{ b.photography_style }}</div></td>
+                  <td>{{ b.event_location }}</td>
+                  <td>{{ b.event_date|in_date }}</td>
+                  <td>{{ b.duration_hours }} hrs &middot; <strong>{{ b.package_price|inr }}</strong></td>
+                  <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                  <td>
+                    <form method="POST" action="{{ url_for('customer_cancel_booking', booking_id=b.booking_id) }}"
+                          onsubmit="return confirm('Cancel this booking request?');">
+                      <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--taupe); margin:0;">
+          No upcoming bookings yet. <a href="{{ url_for('index') }}#discover" style="text-decoration:underline;">Browse Indian photographers</a> to request a session!
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Booking History -->
+    <div class="card" style="padding:24px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">Booking History</h2>
+      {% if history_bookings %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Photographer</th>
+                <th>Occasion</th>
+                <th>Location</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in history_bookings %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('photographer_profile', photographer_id=b.photographer_id) }}" class="person-name" style="text-decoration:underline; font-weight:600;">
+                      {{ b.photographer_name }}
+                    </a>
+                  </td>
+                  <td>{{ b.event_category }} ({{ b.duration_hours }}h)</td>
+                  <td>{{ b.event_location }}</td>
+                  <td>{{ b.event_date|in_date }}</td>
+                  <td>{{ b.package_price|inr }}</td>
+                  <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                  <td>
+                    {% if b.status == 'Completed' and not b.reviewed %}
+                      <a href="{{ url_for('photographer_profile', photographer_id=b.photographer_id) }}#reviews" class="btn btn-primary btn-sm">
+                        Leave Review
+                      </a>
+                    {% elif b.reviewed %}
+                      <span class="badge badge-confirmed">Reviewed ★</span>
+                    {% else %}
+                      <span style="color:var(--taupe); font-size:0.8rem;">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--taupe); margin:0;">No past booking records yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

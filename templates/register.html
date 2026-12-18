@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CaptureMoments{% endblock %}
+
+{% block extra_head %}
+<style>
+  .reg-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .role-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .role-pill {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    background: var(--ivory);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--dark-brown);
+  }
+
+  .role-pill.active {
+    background: var(--dark-brown);
+    color: var(--ivory);
+    border-color: var(--dark-brown);
+  }
+
+  .mode-switch {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--ivory);
+    border: 1px solid var(--border-soft);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: #fffdfb;
+    color: var(--dark-brown);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-style: italic;
+    font-size: 0.82rem;
+  }
+
+  .mode-btn.active {
+    background: var(--champagne);
+    font-weight: 600;
+    border-color: var(--taupe);
+  }
+
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--ivory);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .check-item input {
+    width: auto;
+  }
+
+  @media (max-width: 600px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="reg-wrap card" style="padding:32px;">
+      <div style="text-align:center; margin-bottom:22px;">
+        <span class="eyebrow">Join India's Studio Collective</span>
+        <h1 style="font-size:2.05rem; margin-bottom:6px;">Create Your Account</h1>
+        <p style="font-size:0.88rem; color:var(--taupe); margin:0;">
+          Create a Customer or Photographer account using your Indian Mobile Number (+91) and Email ID.
+        </p>
+      </div>
+
+      <div class="role-switch">
+        <button type="button" class="role-pill {% if selected_role != 'photographer' %}active{% endif %}"
+                onclick="switchRegRole('customer', this)">
+          I am a Customer
+        </button>
+        <button type="button" class="role-pill {% if selected_role == 'photographer' %}active{% endif %}"
+                onclick="switchRegRole('photographer', this)">
+          I am a Photographer
+        </button>
+      </div>
+
+      <!-- Customer Sign-up Mode Toggle (Email+Mobile or Mobile Number Primary) -->
+      <div id="signupModeBar" class="mode-switch" style="display: {{ 'none' if selected_role == 'photographer' else 'flex' }};">
+        <span style="font-size:0.82rem; color:var(--dark-brown-soft);">Customer Sign-Up Mode:</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="modeEmailMobileBtn"
+                  class="mode-btn {% if signup_mode != 'mobile' %}active{% endif %}"
+                  onclick="setSignupMode('email_mobile')">
+            Email + Mobile (+91)
+          </button>
+          <button type="button" id="modeMobileOnlyBtn"
+                  class="mode-btn {% if signup_mode == 'mobile' %}active{% endif %}"
+                  onclick="setSignupMode('mobile')">
+            Mobile Number (+91) Quick Sign-Up
+          </button>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}" id="regForm">
+        <input type="hidden" id="reg_role" name="role" value="{{ 'photographer' if selected_role == 'photographer' else 'customer' }}" />
+        <input type="hidden" id="reg_signup_mode" name="signup_mode" value="{{ 'mobile' if (signup_mode == 'mobile' and selected_role != 'photographer') else 'email_mobile' }}" />
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="reg_name">Full Name</label>
+            <input id="reg_name" type="text" name="name" placeholder="e.g., Ananya Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg_mobile">Indian Mobile Number (+91)</label>
+            <input id="reg_mobile" type="text" name="mobile" placeholder="+91 9876543210"
+                   pattern="(\+91[\s\-]?)?[6-9]\d{9}"
+                   title="Enter a valid 10-digit Indian mobile number starting with 6-9 (with or without +91)"
+                   required />
+            <small style="color:var(--taupe); font-size:0.74rem;">You can sign in later directly with this mobile number.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="reg_email" id="regEmailLabel">
+              {% if signup_mode == 'mobile' and selected_role != 'photographer' %}
+                Recovery Email Address (Optional — for OTP reset)
+              {% else %}
+                Email Address
+              {% endif %}
+            </label>
+            <input id="reg_email" type="email" name="email" placeholder="name@example.in"
+                   {% if not (signup_mode == 'mobile' and selected_role != 'photographer') %}required{% endif %} />
+            <small style="color:var(--taupe); font-size:0.74rem;">Used for Email OTP Forgot Password verification.</small>
+          </div>
+
+          <div class="form-group" id="customerCityWrap" style="display: {{ 'none' if selected_role == 'photographer' else 'block' }};">
+            <label for="reg_city">Preferred City (India)</label>
+            <select id="reg_city" name="city">
+              {% for loc in indian_locations %}
+                <option value="{{ loc }}">{{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Photographer Specific Fields -->
+        <div id="photographerFields" style="display: {{ 'block' if selected_role == 'photographer' else 'none' }};">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="reg_location">Primary Studio City</label>
+              <select id="reg_location" name="location">
+                {% for loc in indian_locations %}
+                  <option value="{{ loc }}">{{ loc }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg_gender">Gender Symbol (Optional, self-declared)</label>
+              <select id="reg_gender" name="gender">
+                <option value="Prefer not to disclose">Prefer not to disclose</option>
+                <option value="Male">Male (♂)</option>
+                <option value="Female">Female (♀)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg_exp">Experience (Years)</label>
+              <input id="reg_exp" type="number" name="experience_years" min="0" max="60" value="3" />
+            </div>
+
+            <div class="form-group">
+              <label for="reg_p4">4-Hour Package Price (INR ₹)</label>
+              <input id="reg_p4" type="number" name="price_4hr" min="1000" step="500" value="15000" />
+            </div>
+
+            <div class="form-group">
+              <label for="reg_p9">9-Hour Package Price (INR ₹)</label>
+              <input id="reg_p9" type="number" name="price_9hr" min="1000" step="500" value="30000" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Specializations (Select one or more)</label>
+            <div class="check-grid">
+              {% for cat in event_categories %}
+                <label class="check-item">
+                  <input type="checkbox" name="specializations" value="{{ cat }}" {% if cat == 'Wedding' %}checked{% endif %} />
+                  <span>{{ cat }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Photography Styles</label>
+            <div class="check-grid">
+              {% for st in photography_styles %}
+                <label class="check-item">
+                  <input type="checkbox" name="styles" value="{{ st }}" {% if st == 'Candid' %}checked{% endif %} />
+                  <span>{{ st }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg_bio">Studio Bio &amp; Approach</label>
+            <textarea id="reg_bio" name="bio" rows="3" placeholder="Tell Indian families & brands about your camera craft, story style, and experience..."></textarea>
+          </div>
+        </div>
+
+        <!-- Password & Confirm Password with 1-second Eye Reveal -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="reg_password">Password (min 6 characters)</label>
+            <div class="password-wrapper">
+              <input id="reg_password" type="password" name="password" minlength="6" placeholder="Create strong password" required />
+              <button type="button" class="password-eye-btn" data-password-toggle="reg_password"
+                      title="Reveal password for 1 second" aria-label="Show password for 1 second">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg_confirm_password">Confirm Password</label>
+            <div class="password-wrapper">
+              <input id="reg_confirm_password" type="password" name="confirm_password" minlength="6" placeholder="Re-enter password" required />
+              <button type="button" class="password-eye-btn" data-password-toggle="reg_confirm_password"
+                      title="Reveal confirm password for 1 second" aria-label="Show confirm password for 1 second">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--taupe); margin-top:-6px; margin-bottom:18px;">
+          Clicking any eye icon reveals that password field for ~1 second before automatically hiding it again.
+        </p>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p style="text-align:center; font-size:0.86rem; color:var(--dark-brown-soft); margin:18px 0 0;">
+        Already registered? <a href="{{ url_for('login') }}" style="text-decoration:underline; font-weight:600;">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function setSignupMode(mode) {
+    const role = document.getElementById('reg_role').value;
+    if (role === 'photographer') mode = 'email_mobile';
+    document.getElementById('reg_signup_mode').value = mode;
+
+    const emailInput = document.getElementById('reg_email');
+    const emailLabel = document.getElementById('regEmailLabel');
+    const btnEmail = document.getElementById('modeEmailMobileBtn');
+    const btnMobile = document.getElementById('modeMobileOnlyBtn');
+
+    if (mode === 'mobile') {
+      emailInput.removeAttribute('required');
+      emailLabel.textContent = 'Recovery Email Address (Optional — for OTP reset)';
+      btnMobile.classList.add('active');
+      btnEmail.classList.remove('active');
+    } else {
+      emailInput.setAttribute('required', 'required');
+      emailLabel.textContent = 'Email Address';
+      btnEmail.classList.add('active');
+      btnMobile.classList.remove('active');
+    }
+  }
+
+  function switchRegRole(role, btnEl) {
+    document.getElementById('reg_role').value = role;
+    document.querySelectorAll('.role-pill').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('photographerFields').style.display = role === 'photographer' ? 'block' : 'none';
+    document.getElementById('customerCityWrap').style.display = role === 'customer' ? 'block' : 'none';
+    document.getElementById('signupModeBar').style.display = role === 'customer' ? 'flex' : 'none';
+    if (role === 'photographer') {
+      setSignupMode('email_mobile');
+    }
+  }
+</script>
+{% endblock %}

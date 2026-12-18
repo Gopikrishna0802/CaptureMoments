@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Compare Photographers — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Side-by-Side Comparison</span>
+      <h1 class="section-title">Compare Photographers &amp; Packages</h1>
+      <p class="section-subtitle">
+        Evaluate experience, INR pricing packages, specializations, ratings, and live availability for your preferred date.
+      </p>
+    </div>
+
+    <form method="GET" action="{{ url_for('compare_photographers') }}" class="card" style="padding:22px; margin-bottom:28px;">
+      <div class="grid-4" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="cmp_date">Check Availability Date</label>
+          <input id="cmp_date" type="date" name="date" value="{{ check_date }}" min="{{ today_iso }}" />
+        </div>
+        {% for slot in range(3) %}
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cmp_p_{{ slot }}">Photographer {{ slot + 1 }}</label>
+            <select id="cmp_p_{{ slot }}" name="ids">
+              <option value="">-- Select --</option>
+              {% for p in all_photographers %}
+                <option value="{{ p.photographer_id }}"
+                  {% if selected|length > slot and selected[slot].photographer_id == p.photographer_id %}selected{% endif %}>
+                  {{ p.name }} ({{ p.location }} - {{ p.price_4hr|inr }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+      <div style="margin-top:16px; display:flex; gap:12px;">
+        <button type="submit" class="btn btn-primary btn-sm">Update Comparison</button>
+        <a href="{{ url_for('index') }}#discover" class="btn btn-outline btn-sm">Back to Search</a>
+      </div>
+    </form>
+
+    {% if selected %}
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Comparison Criteria</th>
+              {% for p in selected %}
+                <th>
+                  <span class="person-name" style="font-size:1.1rem; font-style:normal;">
+                    {{ p.name }} {{ p.gender|gender_symbol }}
+                  </span>
+                  {% if p.is_demo %}<span class="badge badge-demo" style="margin-left:6px;">Demo</span>{% endif %}
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Location</strong></td>
+              {% for p in selected %}
+                <td>📍 {{ p.location }}, India</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Experience</strong></td>
+              {% for p in selected %}
+                <td>{{ p.experience_years }} Years</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Star Rating</strong></td>
+              {% for p in selected %}
+                <td>★ {{ p.avg_rating }} / 5 ({{ p.review_count }} reviews)</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>4-Hour Package (INR)</strong></td>
+              {% for p in selected %}
+                <td><strong>{{ p.price_4hr|inr }}</strong></td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>9-Hour Package (INR)</strong></td>
+              {% for p in selected %}
+                <td><strong>{{ p.price_9hr|inr }}</strong></td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Specializations</strong></td>
+              {% for p in selected %}
+                <td>
+                  {% for s in p.specializations %}
+                    <span class="badge" style="margin:2px;">{{ s }}</span>
+                  {% endfor %}
+                </td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Photography Styles</strong></td>
+              {% for p in selected %}
+                <td>{{ p.styles|join(', ') }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Availability on {{ check_date|in_date }}</strong></td>
+              {% for p in selected %}
+                {% set av = availability_info.get(p.photographer_id) %}
+                <td>
+                  {% if av and av.available %}
+                    <span class="badge badge-confirmed">Available ({{ av.remaining }}/{{ max_shoots_per_day }} slots left)</span>
+                  {% elif av and av.blocked %}
+                    <span class="badge badge-rejected">Photographer Unavailable</span>
+                  {% else %}
+                    <span class="badge badge-rejected">Fully Booked ({{ max_shoots_per_day }}/{{ max_shoots_per_day }})</span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Public Contact Email</strong></td>
+              {% for p in selected %}
+                <td><a href="mailto:{{ p.email }}" style="text-decoration:underline;">{{ p.email }}</a></td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td><strong>Action</strong></td>
+              {% for p in selected %}
+                <td>
+                  <a href="{{ url_for('photographer_profile', photographer_id=p.photographer_id, check_date=check_date) }}"
+                     class="btn btn-primary btn-sm">
+                    View Profile &amp; Book
+                  </a>
+                </td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

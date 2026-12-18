@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+{% block title %}Photographer Studio Dashboard — CaptureMoments{% endblock %}
+
+{% block extra_head %}
+<style>
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--ivory);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    margin: 0;
+    cursor: pointer;
+  }
+  .check-item input { width: auto; }
+  @media (max-width: 640px) { .check-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Top Studio Banner -->
+    <div class="card" style="padding:26px; margin-bottom:26px; background:linear-gradient(135deg, rgba(232,220,207,0.65), rgba(232,207,194,0.38));">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="eyebrow">Photographer Studio Dashboard</span>
+          <h1 style="font-size:2rem; margin-bottom:4px;">
+            <span class="person-name">{{ photographer.name }} {{ photographer.gender|gender_symbol }}</span>
+          </h1>
+          <p style="margin:0; font-size:0.9rem; color:var(--dark-brown-soft);">
+            📍 {{ photographer.location }} &middot; {{ photographer.experience_years }} yrs exp &middot; ★ {{ photographer.avg_rating }} ({{ photographer.review_count }} reviews)
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('photographer_profile', photographer_id=photographer.photographer_id) }}" class="btn btn-primary btn-sm">
+            View Public Profile
+          </a>
+          <a href="{{ url_for('contact') }}" class="btn btn-outline btn-sm">Contact Admin</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid-4" style="margin-bottom:26px;">
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Pending Requests</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.85rem; font-weight:700;">{{ pending_requests|length }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Upcoming Confirmed</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.85rem; font-weight:700;">{{ upcoming_shoots|length }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">4hr / 9hr Packages</span>
+        <div style="font-size:1.05rem; font-weight:600; margin-top:6px;">{{ photographer.price_4hr|inr }} / {{ photographer.price_9hr|inr }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Average Rating</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.85rem; font-weight:700;">★ {{ photographer.avg_rating }}</div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    {% if notifications %}
+      <div class="card" style="padding:20px; margin-bottom:26px;">
+        <h2 style="font-size:1.3rem; margin-bottom:10px;">Studio Notifications (SNS Alerts)</h2>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          {% for n in notifications[:5] %}
+            <div style="padding:10px 14px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div><strong>{{ n.title }}:</strong> {{ n.message }}</div>
+              <small style="color:var(--taupe);">{{ n.created_at }}</small>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Incoming Pending Booking Requests -->
+    <div class="card" style="padding:24px; margin-bottom:26px;">
+      <h2 style="font-size:1.5rem; margin-bottom:6px;">Incoming Booking Requests</h2>
+      <p style="font-size:0.84rem; color:var(--taupe); margin-top:0; margin-bottom:14px;">
+        Maximum {{ max_shoots_per_day }} confirmed shoots allowed per date. Rejecting a request does not consume capacity.
+      </p>
+      {% if pending_requests %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Event &amp; Style</th>
+                <th>Date &amp; Location</th>
+                <th>Package</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in pending_requests %}
+                <tr>
+                  <td>
+                    <strong class="person-name">{{ b.customer_name }}</strong>
+                    <div style="font-size:0.78rem; color:var(--taupe);">{{ b.customer_mobile }}</div>
+                    <div style="font-size:0.78rem; color:var(--taupe);">{{ b.customer_email }}</div>
+                  </td>
+                  <td>{{ b.event_category }}<div style="font-size:0.78rem; color:var(--taupe);">{{ b.photography_style }}</div></td>
+                  <td><strong>{{ b.event_date|in_date }}</strong><div style="font-size:0.78rem; color:var(--taupe);">{{ b.event_location }}</div></td>
+                  <td>{{ b.duration_hours }} hrs<div style="font-weight:600;">{{ b.package_price|inr }}</div></td>
+                  <td style="max-width:200px; font-size:0.82rem;">{{ b.notes or '—' }}</td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <form method="POST" action="{{ url_for('photographer_booking_action', booking_id=b.booking_id, action='accept') }}">
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('photographer_booking_action', booking_id=b.booking_id, action='reject') }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Reject</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--taupe); margin:0;">No pending booking requests at the moment.</p>
+      {% endif %}
+    </div>
+
+    <!-- Upcoming Confirmed Shoots -->
+    <div class="card" style="padding:24px; margin-bottom:26px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">Upcoming Confirmed Shoots</h2>
+      {% if upcoming_shoots %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Occasion</th>
+                <th>Shoot Date</th>
+                <th>Location</th>
+                <th>Package</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in upcoming_shoots %}
+                <tr>
+                  <td>
+                    <strong class="person-name">{{ b.customer_name }}</strong>
+                    <div style="font-size:0.78rem; color:var(--taupe);">{{ b.customer_mobile }}</div>
+                  </td>
+                  <td>{{ b.event_category }} ({{ b.photography_style }})</td>
+                  <td><strong>{{ b.event_date|in_date }}</strong></td>
+                  <td>{{ b.event_location }}</td>
+                  <td>{{ b.duration_hours }} hrs &middot; {{ b.package_price|inr }}</td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <form method="POST" action="{{ url_for('photographer_booking_action', booking_id=b.booking_id, action='complete') }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">Mark Completed</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('photographer_booking_action', booking_id=b.booking_id, action='reject') }}"
+                            onsubmit="return confirm('Cancel/decline this confirmed shoot?');">
+                        <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--taupe); margin:0;">No upcoming confirmed shoots.</p>
+      {% endif %}
+    </div>
+
+    <!-- Grid: Daily Availability + Profile & Pricing Editor -->
+    <div class="grid-2" style="margin-bottom:26px; align-items:start;">
+      <!-- Daily Availability -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:8px;">Manage Daily Availability</h2>
+        <p style="font-size:0.84rem; color:var(--dark-brown-soft); margin-top:0;">
+          Block personal off-days or view your daily confirmed shoot capacity (max {{ max_shoots_per_day }} per day).
+        </p>
+
+        <form method="POST" action="{{ url_for('photographer_toggle_availability') }}" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <input type="date" name="target_date" min="{{ today_iso }}" required style="flex:1;" />
+          <button type="submit" name="action" value="block" class="btn btn-primary btn-sm">Block Date</button>
+          <button type="submit" name="action" value="unblock" class="btn btn-outline btn-sm">Unblock</button>
+        </form>
+
+        {% if availability_map %}
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            {% for d, info in availability_map.items()|sort %}
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft);">
+                <span><strong>{{ d|in_date }}</strong></span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  {% if info.blocked %}
+                    <span class="badge badge-rejected">Blocked</span>
+                    <form method="POST" action="{{ url_for('photographer_toggle_availability') }}" style="margin:0;">
+                      <input type="hidden" name="target_date" value="{{ d }}" />
+                      <button type="submit" name="action" value="unblock" class="btn btn-outline btn-sm">Reopen</button>
+                    </form>
+                  {% elif info.is_full %}
+                    <span class="badge badge-rejected">Fully Booked ({{ info.confirmed }}/{{ max_shoots_per_day }})</span>
+                  {% else %}
+                    <span class="badge badge-confirmed">{{ info.confirmed }}/{{ max_shoots_per_day }} Confirmed</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--taupe); font-size:0.86rem; margin:0;">All upcoming dates currently have 3/3 open slots.</p>
+        {% endif %}
+      </div>
+
+      <!-- Profile & Pricing Editor -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:12px;">Profile &amp; INR Pricing Packages</h2>
+        <form method="POST" action="{{ url_for('photographer_update_profile') }}">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ed_email">Public Contact Email</label>
+              <input id="ed_email" type="email" name="email" value="{{ photographer.email }}" required />
+            </div>
+            <div class="form-group">
+              <label for="ed_mobile">Mobile (+91)</label>
+              <input id="ed_mobile" type="text" name="mobile" value="{{ photographer.mobile }}" required />
+            </div>
+            <div class="form-group">
+              <label for="ed_loc">City</label>
+              <select id="ed_loc" name="location">
+                {% for loc in indian_locations %}
+                  <option value="{{ loc }}" {% if photographer.location == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ed_gender">Gender Symbol</label>
+              <select id="ed_gender" name="gender">
+                <option value="Prefer not to disclose" {% if photographer.gender == 'Prefer not to disclose' %}selected{% endif %}>Not disclosed</option>
+                <option value="Male" {% if photographer.gender == 'Male' %}selected{% endif %}>Male (♂)</option>
+                <option value="Female" {% if photographer.gender == 'Female' %}selected{% endif %}>Female (♀)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ed_exp">Experience (Years)</label>
+              <input id="ed_exp" type="number" name="experience_years" min="0" value="{{ photographer.experience_years }}" required />
+            </div>
+            <div class="form-group">
+              <label for="ed_p4">4-Hour Package (₹ INR)</label>
+              <input id="ed_p4" type="number" name="price_4hr" min="1000" step="500" value="{{ photographer.price_4hr }}" required />
+            </div>
+            <div class="form-group">
+              <label for="ed_p9">9-Hour Package (₹ INR)</label>
+              <input id="ed_p9" type="number" name="price_9hr" min="1000" step="500" value="{{ photographer.price_9hr }}" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Specializations</label>
+            <div class="check-grid">
+              {% for cat in event_categories %}
+                <label class="check-item">
+                  <input type="checkbox" name="specializations" value="{{ cat }}" {% if cat in (photographer.specializations or []) %}checked{% endif %} />
+                  <span>{{ cat }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Photography Styles</label>
+            <div class="check-grid">
+              {% for st in photography_styles %}
+                <label class="check-item">
+                  <input type="checkbox" name="styles" value="{{ st }}" {% if st in (photographer.styles or []) %}checked{% endif %} />
+                  <span>{{ st }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ed_bio">Bio</label>
+            <textarea id="ed_bio" name="bio" rows="3">{{ photographer.bio }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-sm">Save Profile &amp; Packages</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Grid: Portfolio Manager + Previous Works Manager -->
+    <div class="grid-2" style="margin-bottom:26px; align-items:start;">
+      <!-- Portfolio Photos -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:10px;">Manage Portfolio Photographs</h2>
+        <form method="POST" action="{{ url_for('photographer_add_portfolio') }}" style="margin-bottom:18px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="pf_title">Photo Title</label>
+              <input id="pf_title" type="text" name="title" placeholder="e.g., Sunset Sangeet Portrait" required />
+            </div>
+            <div class="form-group">
+              <label for="pf_cat">Category</label>
+              <select id="pf_cat" name="category">
+                {% for cat in event_categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pf_url">Image URL (or choose file below)</label>
+            <input id="pf_url" type="text" name="image_url" placeholder="https://..." required />
+          </div>
+          <div class="form-group">
+            <label for="pf_file">Or Upload Photo from Device (Auto-compressed)</label>
+            <input id="pf_file" type="file" accept="image/*" onchange="compressToDataUrl(this, 'pf_url')" />
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Add to Portfolio</button>
+        </form>
+
+        <div class="grid-2" style="gap:12px;">
+          {% for photo in photographer.portfolio_photos %}
+            <div style="border:1px solid var(--border-soft); border-radius:var(--radius-sm); overflow:hidden; background:#fff;">
+              <img src="{{ photo.url }}" alt="{{ photo.title }}" style="width:100%; height:130px; object-fit:cover;"
+                   onerror="cmFallbackImg(this)" />
+              <div style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div style="font-size:0.78rem;">
+                  <strong>{{ photo.title }}</strong><br />
+                  <span style="color:var(--taupe);">{{ photo.category }}</span>
+                </div>
+                <form method="POST" action="{{ url_for('photographer_delete_portfolio', photo_id=photo.id) }}" style="margin:0;">
+                  <button type="submit" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.72rem;">Remove</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Previous Works -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:10px;">Manage Previous Works</h2>
+        <form method="POST" action="{{ url_for('photographer_add_work') }}" style="margin-bottom:18px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="pw_title">Project / Event Title</label>
+              <input id="pw_title" type="text" name="title" placeholder="e.g., Meera & Raj Wedding" required />
+            </div>
+            <div class="form-group">
+              <label for="pw_loc">Location</label>
+              <input id="pw_loc" type="text" name="location" placeholder="e.g., Jubilee Hills, Hyderabad" required />
+            </div>
+            <div class="form-group">
+              <label for="pw_date">Event Date</label>
+              <input id="pw_date" type="date" name="event_date" required />
+            </div>
+            <div class="form-group">
+              <label for="pw_img">Cover Image URL (Optional)</label>
+              <input id="pw_img" type="text" name="image_url" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pw_desc">Story / Scope Summary</label>
+            <textarea id="pw_desc" name="description" rows="2" placeholder="Describe the event coverage..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Add Previous Work</button>
+        </form>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          {% for w in photographer.previous_works %}
+            <div style="padding:10px 12px; border:1px solid var(--border-soft); border-radius:var(--radius-sm); background:var(--ivory); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <strong>{{ w.title }}</strong>
+                <div style="font-size:0.78rem; color:var(--taupe);">{{ w.location }} &middot; {{ w.event_date|in_date }}</div>
+              </div>
+              <form method="POST" action="{{ url_for('photographer_delete_work', work_id=w.id) }}" style="margin:0;">
+                <button type="submit" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.72rem;">Remove</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews & Booking History -->
+    <div class="grid-2" style="align-items:start;">
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:12px;">Customer Reviews ({{ reviews|length }})</h2>
+        {% if reviews %}
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            {% for r in reviews %}
+              <div style="padding:12px; border:1px solid var(--border-soft); border-radius:var(--radius-sm); background:var(--ivory);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong class="person-name">{{ r.customer_name }}</strong>
+                  <span style="color:#b88635;">★ {{ r.rating }}/5</span>
+                </div>
+                <p style="margin:6px 0 4px; font-size:0.86rem;">"{{ r.comment }}"</p>
+                <small style="color:var(--taupe);">{{ r.review_date|in_date }}{% if r.is_demo %} &middot; Demo Review{% endif %}</small>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--taupe); margin:0;">No reviews received yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:12px;">Completed, Rejected &amp; Cancelled Shoots</h2>
+        {% if past_bookings %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in past_bookings %}
+                  <tr>
+                    <td class="person-name">{{ b.customer_name }}</td>
+                    <td>{{ b.event_date|in_date }}</td>
+                    <td>{{ b.package_price|inr }}</td>
+                    <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--taupe); margin:0;">No past shoots recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function compressToDataUrl(fileInput, targetInputId) {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        const maxW = 900;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.78);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+{% endblock %}

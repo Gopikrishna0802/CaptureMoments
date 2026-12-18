@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CaptureMoments{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .role-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .role-tab {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+    background: var(--ivory);
+    color: var(--dark-brown);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  .role-tab.active {
+    background: var(--dark-brown);
+    color: var(--ivory);
+    border-color: var(--dark-brown);
+  }
+
+  .password-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .password-label-row label {
+    margin-bottom: 0;
+  }
+
+  .forgot-link {
+    font-size: 0.8rem;
+    color: var(--taupe);
+    text-decoration: underline;
+  }
+
+  .forgot-link:hover {
+    color: var(--dark-brown);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrap card" style="padding:32px;">
+      <div style="text-align:center; margin-bottom:22px;">
+        <span class="eyebrow">Secure Studio Access</span>
+        <h1 style="font-size:2rem; margin-bottom:6px;">Welcome Back</h1>
+        <p style="font-size:0.88rem; color:var(--taupe); margin:0;">
+          Select your role and sign in with your registered Email ID or +91 Mobile Number.
+        </p>
+      </div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab {% if selected_role == 'customer' %}active{% endif %}" onclick="selectRole('customer', this)">Customer</button>
+        <button type="button" class="role-tab {% if selected_role == 'photographer' %}active{% endif %}" onclick="selectRole('photographer', this)">Photographer</button>
+        <button type="button" class="role-tab {% if selected_role == 'admin' %}active{% endif %}" onclick="selectRole('admin', this)">Admin</button>
+      </div>
+
+      <form method="POST" action="{{ url_for('login', next=request.args.get('next', '')) }}">
+        <input type="hidden" id="login_role" name="role" value="{{ selected_role or 'customer' }}" />
+
+        <div class="form-group">
+          <label for="login_identifier">Email Address or Mobile Number (+91)</label>
+          <input id="login_identifier" type="text" name="identifier"
+                 value="{{ identifier or '' }}"
+                 placeholder="you@example.in or +91 9849011223" required />
+          <small style="color:var(--taupe); font-size:0.75rem;">
+            You can enter your email ID or your 10-digit Indian mobile number (with or without +91).
+          </small>
+        </div>
+
+        <div class="form-group">
+          <div class="password-label-row">
+            <label for="login_password">Password</label>
+            <a id="forgotPasswordLink"
+               href="{{ url_for('forgot_password', role=selected_role or 'customer') }}"
+               class="forgot-link">
+              Forgot Password?
+            </a>
+          </div>
+          <div class="password-wrapper">
+            <input id="login_password" type="password" name="password" placeholder="Enter your password" required />
+            <button type="button" class="password-eye-btn" data-password-toggle="login_password"
+                    title="Reveal password for 1 second" aria-label="Show password for 1 second">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <small style="color:var(--taupe); font-size:0.75rem;">Click the eye icon to reveal your password for 1 second.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign In</button>
+      </form>
+
+      <div style="margin-top:24px; padding:16px; border-radius:var(--radius-md); background:var(--ivory); border:1px solid var(--border-soft);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.84rem;">Demonstration Accounts (Email or Mobile)</strong>
+          <span class="badge badge-demo">Demo Quick-Fill</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:0.78rem;">
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;"
+                  onclick="fillDemo('customer', 'rohan.verma@example.in', 'Demo@123')">
+            <span>Customer (<span class="person-name">Rohan Verma</span>)</span>
+            <span>rohan.verma@example.in</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;"
+                  onclick="fillDemo('customer', '+91 9849011223', 'Demo@123')">
+            <span>Customer via Mobile</span>
+            <span>+91 9849011223</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;"
+                  onclick="fillDemo('photographer', 'arjun.rao@capturemoments.in', 'Photo@123')">
+            <span>Photographer (<span class="person-name">Arjun Rao</span>)</span>
+            <span>arjun.rao@capturemoments.in / +91 9848022334</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;"
+                  onclick="fillDemo('admin', 'admin@capturemoments.in', 'Admin@123')">
+            <span>Admin Console</span>
+            <span>admin@capturemoments.in / +91 8309218534</span>
+          </button>
+        </div>
+      </div>
+
+      <p style="text-align:center; font-size:0.86rem; color:var(--dark-brown-soft); margin:18px 0 0;">
+        New to CaptureMoments? <a href="{{ url_for('register') }}" style="text-decoration:underline; font-weight:600;">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const forgotBaseUrl = "{{ url_for('forgot_password') }}";
+
+  function selectRole(role, btnEl) {
+    document.getElementById('login_role').value = role;
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    if (btnEl) {
+      btnEl.classList.add('active');
+    } else {
+      const idx = role === 'customer' ? 0 : (role === 'photographer' ? 1 : 2);
+      const tabs = document.querySelectorAll('.role-tab');
+      if (tabs[idx]) tabs[idx].classList.add('active');
+    }
+    const forgotLink = document.getElementById('forgotPasswordLink');
+    if (forgotLink) {
+      forgotLink.href = forgotBaseUrl + '?role=' + encodeURIComponent(role);
+    }
+  }
+
+  function fillDemo(role, identifier, pwd) {
+    selectRole(role, null);
+    document.getElementById('login_identifier').value = identifier;
+    document.getElementById('login_password').value = pwd;
+  }
+</script>
+{% endblock %}

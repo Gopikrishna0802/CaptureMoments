@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+capturemoments_local_data.json
+*.log
+.DS_Store
+Thumbs.db

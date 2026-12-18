@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CaptureMoments — Curated Indian Photography Studio Platform{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #F8F3ED;
+      --beige: #E8DCCF;
+      --nude-peach: #E8CFC2;
+      --champagne: #D8C3A5;
+      --taupe: #A58D7A;
+      --dark-brown: #3B302A;
+      --dark-brown-soft: #5A4A41;
+      --card-bg: #FCF9F5;
+      --border-soft: rgba(165, 141, 122, 0.28);
+      --shadow-sm: 0 6px 20px rgba(59, 48, 42, 0.06);
+      --shadow-md: 0 14px 36px rgba(59, 48, 42, 0.10);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--ivory);
+      color: var(--dark-brown);
+      font-family: 'Poppins', sans-serif;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography Rules */
+    h1, h2, h3, h4, .heading-serif, .highlight-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      color: var(--dark-brown);
+      letter-spacing: 0.01em;
+      margin-top: 0;
+    }
+
+    .person-name {
+      font-family: 'Times New Roman', Times, serif !important;
+      font-style: normal !important;
+      letter-spacing: 0.015em;
+    }
+
+    .normal-text {
+      font-style: normal;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(248, 243, 237, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 74px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dark-brown), var(--taupe));
+      color: var(--ivory);
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--dark-brown);
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--taupe);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 0.92rem;
+      color: var(--dark-brown-soft);
+      padding: 6px 4px;
+      position: relative;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--dark-brown);
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1.5px;
+      background: var(--taupe);
+      transition: width 0.25s ease;
+    }
+
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--beige);
+      border: 1px solid var(--border-soft);
+      color: var(--dark-brown);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-family: 'Poppins', sans-serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--dark-brown);
+      color: var(--ivory);
+      box-shadow: 0 8px 18px rgba(59, 48, 42, 0.16);
+    }
+
+    .btn-primary:hover {
+      background: #2b221e;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--champagne);
+      color: var(--dark-brown);
+      border-color: rgba(165, 141, 122, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background: var(--nude-peach);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--dark-brown);
+      border-color: var(--taupe);
+    }
+
+    .btn-outline:hover {
+      background: var(--beige);
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger {
+      background: #9c4a3d;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #80392e;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-tinted {
+      background: linear-gradient(180deg, rgba(232, 220, 207, 0.45), rgba(232, 207, 194, 0.22));
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 40px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--nude-peach);
+      color: var(--dark-brown);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      color: var(--dark-brown-soft);
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: var(--beige);
+      color: var(--dark-brown);
+      border: 1px solid var(--border-soft);
+    }
+
+    .badge-demo {
+      background: rgba(216, 195, 165, 0.55);
+      color: var(--dark-brown);
+    }
+
+    .badge-pending { background: #f3e2c7; color: #7c5116; }
+    .badge-confirmed { background: #dce8d5; color: #2b5924; }
+    .badge-completed { background: #d6e4ed; color: #234966; }
+    .badge-rejected, .badge-cancelled, .badge-hidden { background: #f2d7d2; color: #7b2d24; }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--dark-brown);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(165, 141, 122, 0.45);
+      background: #fffdfb;
+      color: var(--dark-brown);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--dark-brown);
+      box-shadow: 0 0 0 3px rgba(216, 195, 165, 0.45);
+    }
+
+    /* Password field with 1-second eye reveal */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      padding-right: 46px;
+    }
+
+    .password-eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--taupe);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .password-eye-btn:hover {
+      background: var(--beige);
+      color: var(--dark-brown);
+    }
+
+    .password-eye-btn.revealed {
+      color: var(--dark-brown);
+      background: var(--nude-peach);
+    }
+
+    /* Flash Messages */
+    .flash-container {
+      margin: 18px auto 0;
+    }
+
+    .flash {
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flash-success { background: #e6efe2; color: #264d1f; }
+    .flash-warning { background: #f8ebd8; color: #6e4912; }
+    .flash-danger  { background: #f6dfdb; color: #7a2820; }
+    .flash-info    { background: var(--beige); color: var(--dark-brown); }
+
+    .flash-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: #fffdfb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(165, 141, 122, 0.2);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--beige);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--dark-brown);
+      white-space: nowrap;
+    }
+
+    /* Grid Utilities */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-brown);
+      color: var(--ivory);
+      padding: 56px 0 28px;
+      margin-top: 40px;
+    }
+
+    .footer h3, .footer h4 {
+      color: var(--champagne);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .footer a {
+      color: var(--beige);
+      font-size: 0.9rem;
+    }
+
+    .footer a:hover {
+      color: var(--nude-peach);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(216, 195, 165, 0.22);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--champagne);
+    }
+
+    @media (max-width: 960px) {
+      .grid-3, .grid-4, .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .grid-2, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
+      .mobile-toggle { display: inline-flex; align-items: center; gap: 6px; }
+      .nav-menu-wrap {
+        display: none;
+        width: 100%;
+        padding: 14px 0 18px;
+        border-top: 1px solid var(--border-soft);
+      }
+      .nav-menu-wrap.open { display: block; }
+      .nav-inner { flex-wrap: wrap; }
+      .nav-links { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">CM</span>
+        <span class="brand-text">
+          <span class="brand-title">CaptureMoments</span>
+          <span class="brand-sub">India's Curated Studio Collective</span>
+        </span>
+      </a>
+
+      <button type="button" class="mobile-toggle" onclick="document.getElementById('navMenu').classList.toggle('open')">
+        ☰ Menu
+      </button>
+
+      <div id="navMenu" class="nav-menu-wrap" style="display:flex; align-items:center; justify-content:space-between; gap:24px; flex:1; margin-left:28px;">
+        <nav class="nav-links">
+          <a href="{{ url_for('index') }}#discover" class="nav-link">Discover</a>
+          <a href="{{ url_for('index') }}#experienced" class="nav-link">Top Masters</a>
+          <a href="{{ url_for('index') }}#portfolio" class="nav-link">Portfolio</a>
+          <a href="{{ url_for('compare_photographers') }}" class="nav-link">Compare</a>
+          <a href="{{ url_for('contact') }}" class="nav-link">Contact Us</a>
+        </nav>
+
+        <div class="nav-actions">
+          {% if current_user %}
+            <span class="badge">
+              <span class="person-name">{{ current_user.name }}</span>
+              <span>({{ session.get('user_role', '')|capitalize }})</span>
+            </span>
+            {% if session.get('user_role') == 'customer' %}
+              <a href="{{ url_for('customer_dashboard') }}" class="btn btn-secondary btn-sm">My Dashboard</a>
+            {% elif session.get('user_role') == 'photographer' %}
+              <a href="{{ url_for('photographer_dashboard') }}" class="btn btn-secondary btn-sm">Studio Dashboard</a>
+            {% elif session.get('user_role') == 'admin' %}
+              <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Admin Console</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Join CaptureMoments</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 style="font-size:1.6rem; margin-bottom:10px;">CaptureMoments</h3>
+          <p style="color:var(--beige); font-size:0.92rem; margin-bottom:14px;">
+            "Every picture tells a story. Let us help you capture yours."
+          </p>
+          <p style="color:var(--champagne); font-size:0.84rem;">
+            Connecting Indian families, couples, and brands with verified photographers across Hyderabad, Bengaluru, Chennai, Mumbai, Vijayawada &amp; Tirupati.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:12px;">Explore</h4>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <a href="{{ url_for('index') }}#discover">Search Photographers</a>
+            <a href="{{ url_for('index') }}#experienced">Experienced Photographers</a>
+            <a href="{{ url_for('compare_photographers') }}">Compare Packages</a>
+            <a href="{{ url_for('register', role='photographer') }}">Join as Photographer</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:12px;">Accounts &amp; Help</h4>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <a href="{{ url_for('login', role='customer') }}">Customer Login</a>
+            <a href="{{ url_for('login', role='photographer') }}">Photographer Login</a>
+            <a href="{{ url_for('login', role='admin') }}">Admin Portal</a>
+            <a href="{{ url_for('contact') }}">Contact Us</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:12px;">Administrator Desk</h4>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:0.9rem;">
+            <a href="tel:{{ admin_contact.mobile_href }}">📞 {{ admin_contact.mobile }}</a>
+            <a href="mailto:{{ admin_contact.email }}">✉ {{ admin_contact.email }}</a>
+            <span style="color:var(--champagne); font-size:0.82rem;">{{ admin_contact.support_hours }}</span>
+            <span style="color:var(--champagne); font-size:0.82rem;">Backend: {{ storage_backend }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 CaptureMoments India. Powered by Python Flask &amp; AWS (EC2, DynamoDB, SNS, IAM, CloudWatch).</span>
+        <span>Demo profiles &amp; sample reviews are clearly labelled for academic demonstration.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Responsive navbar menu compatibility on desktop vs mobile
+    (function () {
+      const navMenu = document.getElementById('navMenu');
+      function syncNavDisplay() {
+        if (!navMenu) return;
+        if (window.innerWidth > 760) {
+          navMenu.style.display = 'flex';
+        } else if (!navMenu.classList.contains('open')) {
+          navMenu.style.display = '';
+        }
+      }
+      window.addEventListener('resize', syncNavDisplay);
+      syncNavDisplay();
+    })();
+
+    // Password 1-second temporary reveal handler
+    (function () {
+      const timers = new WeakMap();
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-password-toggle]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-password-toggle');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+
+        if (timers.has(input)) {
+          clearTimeout(timers.get(input));
+        }
+
+        input.type = 'text';
+        btn.classList.add('revealed');
+        btn.setAttribute('aria-label', 'Password visible for 1 second');
+
+        const t = setTimeout(function () {
+          input.type = 'password';
+          btn.classList.remove('revealed');
+          btn.setAttribute('aria-label', 'Show password for 1 second');
+          timers.delete(input);
+        }, 1000);
+
+        timers.set(input, t);
+      });
+    })();
+
+    // Graceful studio SVG fallback if an external photo is unavailable offline
+    function cmFallbackImg(img, label) {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = "1";
+      const safeLabel = (label || img.alt || "CaptureMoments Studio").replace(/[<>&"']/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E8DCCF"/>
+            <stop offset="55%" stop-color="#E8CFC2"/>
+            <stop offset="100%" stop-color="#D8C3A5"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="560" fill="url(#g)"/>
+        <circle cx="400" cy="240" r="76" fill="none" stroke="#3B302A" stroke-width="3" opacity="0.45"/>
+        <circle cx="400" cy="240" r="42" fill="none" stroke="#3B302A" stroke-width="2" opacity="0.35"/>
+        <text x="400" y="365" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#3B302A">${safeLabel}</text>
+        <text x="400" y="402" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5A4A41">CaptureMoments Curated Portfolio</text>
+      </svg>`;
+      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

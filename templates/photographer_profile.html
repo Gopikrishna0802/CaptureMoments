@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% block title %}{{ photographer.name }} — CaptureMoments Studio Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-banner {
+    background: linear-gradient(135deg, rgba(232, 220, 207, 0.72), rgba(232, 207, 194, 0.48));
+    border-bottom: 1px solid var(--border-soft);
+    padding: 46px 0;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+
+  .pricing-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .pkg-box {
+    background: var(--ivory);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+
+  .portfolio-masonry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .portfolio-tile {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    background: var(--beige);
+    cursor: pointer;
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+
+  .portfolio-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .portfolio-tile:hover img {
+    transform: scale(1.05);
+  }
+
+  .portfolio-tile-label {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 10px 12px;
+    background: linear-gradient(transparent, rgba(59, 48, 42, 0.85));
+    color: var(--ivory);
+    font-size: 0.8rem;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 26, 22, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 200;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox-inner {
+    max-width: 860px;
+    width: 100%;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .lightbox-inner img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    background: #231c18;
+  }
+
+  @media (max-width: 960px) {
+    .profile-grid { grid-template-columns: 1fr; }
+    .portfolio-masonry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .pricing-boxes, .portfolio-masonry { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="profile-banner">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:18px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="badge">📍 {{ photographer.location }}, India</span>
+          <span class="badge">{{ photographer.experience_years }} Years Experience</span>
+          <span class="badge">★ {{ photographer.avg_rating }} ({{ photographer.review_count }} reviews)</span>
+          {% if photographer.is_demo %}
+            <span class="badge badge-demo">Sample Demonstration Profile</span>
+          {% endif %}
+        </div>
+
+        <h1 class="person-name" style="font-size:clamp(2rem, 4vw, 2.85rem); margin-bottom:6px;">
+          {{ photographer.name }}
+          {% set gsym = photographer.gender|gender_symbol %}
+          {% if gsym %}<span style="font-size:1.6rem; color:var(--taupe);" title="Self-declared gender">{{ gsym }}</span>{% endif %}
+        </h1>
+
+        <p style="margin:0 0 10px; color:var(--dark-brown-soft); max-width:720px;">
+          {{ photographer.bio }}
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:18px; font-size:0.9rem;">
+          <span>Public Email: <a href="mailto:{{ photographer.email }}" style="text-decoration:underline; font-weight:500;">{{ photographer.email }}</a></span>
+          <span>Styles: <strong>{{ photographer.styles|join(', ') }}</strong></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{{ url_for('compare_photographers', ids=photographer.photographer_id) }}" class="btn btn-outline btn-sm">Compare Photographer</a>
+        <a href="#book-now" class="btn btn-primary btn-sm">Request Booking</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container profile-grid">
+    <!-- Left Column: Portfolio, Previous Works, Reviews -->
+    <div style="display:flex; flex-direction:column; gap:28px;">
+      <!-- Specializations & Packages -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.5rem; margin-bottom:10px;">Specializations &amp; INR Pricing Packages</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          {% for spec in photographer.specializations %}
+            <span class="badge">{{ spec }}</span>
+          {% endfor %}
+        </div>
+        <div class="pricing-boxes">
+          <div class="pkg-box">
+            <span class="eyebrow" style="margin-bottom:6px;">4-Hour Session</span>
+            <div style="font-family:'Playfair Display', serif; font-size:1.75rem; font-weight:700;">
+              {{ photographer.price_4hr|inr }}
+            </div>
+            <p style="font-size:0.82rem; color:var(--dark-brown-soft); margin:6px 0 0;">
+              Ideal for portraits, birthday parties, engagements, and intimate couple shoots.
+            </p>
+          </div>
+          <div class="pkg-box">
+            <span class="eyebrow" style="margin-bottom:6px;">9-Hour Session</span>
+            <div style="font-family:'Playfair Display', serif; font-size:1.75rem; font-weight:700;">
+              {{ photographer.price_9hr|inr }}
+            </div>
+            <p style="font-size:0.82rem; color:var(--dark-brown-soft); margin:6px 0 0;">
+              Full-day coverage for grand Indian weddings, receptions, and commercial lookbooks.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio Gallery -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.5rem; margin-bottom:6px;">Portfolio Gallery</h2>
+        <p style="font-size:0.86rem; color:var(--taupe); margin-top:0; margin-bottom:16px;">
+          Click any photograph to view full frame.
+        </p>
+
+        {% if photographer.portfolio_photos %}
+          <div class="portfolio-masonry">
+            {% for photo in photographer.portfolio_photos %}
+              <div class="portfolio-tile"
+                   data-url="{{ photo.url }}"
+                   data-title="{{ photo.title }}"
+                   data-cat="{{ photo.category }}"
+                   onclick="openLightbox(this.dataset.url, this.dataset.title, this.dataset.cat)">
+                <img src="{{ photo.url }}" alt="{{ photo.title }}" onerror="cmFallbackImg(this)" />
+                <div class="portfolio-tile-label">
+                  <div>{{ photo.title }}</div>
+                  <small style="color:var(--champagne);">{{ photo.category }}</small>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--taupe);">No portfolio photographs uploaded yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Previous Works -->
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.5rem; margin-bottom:14px;">Previous Works &amp; Case Studies</h2>
+        {% if photographer.previous_works %}
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            {% for work in photographer.previous_works %}
+              <div style="display:grid; grid-template-columns:140px 1fr; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--border-soft); align-items:center;">
+                <img src="{{ work.image_url }}" alt="{{ work.title }}"
+                     style="width:140px; height:105px; object-fit:cover; border-radius:var(--radius-sm);"
+                     onerror="cmFallbackImg(this)" />
+                <div>
+                  <h3 style="font-size:1.12rem; margin-bottom:4px;">{{ work.title }}</h3>
+                  <div style="font-size:0.82rem; color:var(--taupe); margin-bottom:6px;">
+                    📍 {{ work.location }} &middot; 📅 {{ work.event_date|in_date }}
+                  </div>
+                  <p style="font-size:0.86rem; color:var(--dark-brown-soft); margin:0;">
+                    {{ work.description }}
+                  </p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--taupe);">No previous event stories listed yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Customer Reviews & Ratings -->
+      <div id="reviews" class="card" style="padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:2px;">Customer Reviews &amp; Ratings</h2>
+            <span style="font-size:0.86rem; color:var(--taupe);">
+              Average: <strong>★ {{ photographer.avg_rating }} / 5</strong> across {{ photographer.review_count }} approved review(s)
+            </span>
+          </div>
+        </div>
+
+        {% if eligible_bookings %}
+          <form method="POST" action="{{ url_for('submit_review', photographer_id=photographer.photographer_id) }}"
+                style="background:var(--ivory); padding:18px; border-radius:var(--radius-md); border:1px solid var(--border-soft); margin-bottom:20px;">
+            <h3 style="font-size:1.15rem; margin-bottom:10px;">Rate Your Completed Shoot</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="rev_booking">Completed Booking</label>
+                <select id="rev_booking" name="booking_id" required>
+                  {% for eb in eligible_bookings %}
+                    <option value="{{ eb.booking_id }}">
+                      {{ eb.event_category }} on {{ eb.event_date|in_date }} ({{ eb.event_location }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rev_rating">Star Rating (1 to 5)</label>
+                <select id="rev_rating" name="rating" required>
+                  <option value="5">★★★★★ (5 - Extraordinary)</option>
+                  <option value="4">★★★★☆ (4 - Very Good)</option>
+                  <option value="3">★★★☆☆ (3 - Good)</option>
+                  <option value="2">★★☆☆☆ (2 - Fair)</option>
+                  <option value="1">★☆☆☆☆ (1 - Needs Improvement)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="rev_comment">Written Feedback</label>
+              <textarea id="rev_comment" name="comment" rows="3" placeholder="Share how the shoot experience and final photographs were..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Publish Review</button>
+          </form>
+        {% else %}
+          <p style="font-size:0.84rem; color:var(--taupe); background:var(--ivory); padding:10px 14px; border-radius:var(--radius-sm); margin-bottom:16px;">
+            Only customers with a <strong>Completed</strong> booking (once per booking) can submit a review for this photographer.
+          </p>
+        {% endif %}
+
+        {% if reviews %}
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            {% for r in reviews %}
+              <div style="padding:14px; border:1px solid var(--border-soft); border-radius:var(--radius-md); background:#fffdfb;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                  <div>
+                    <strong class="person-name">{{ r.customer_name }}</strong>
+                    <span style="color:#b88635; margin-left:8px;">
+                      {% for _ in range(r.rating|int) %}★{% endfor %}{% for _ in range(5 - (r.rating|int)) %}☆{% endfor %}
+                    </span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    {% if r.is_demo %}<span class="badge badge-demo">Demonstration Review</span>{% endif %}
+                    <span style="font-size:0.8rem; color:var(--taupe);">{{ r.review_date|in_date }}</span>
+                  </div>
+                </div>
+                <p style="margin:0; font-size:0.9rem; color:var(--dark-brown-soft);">"{{ r.comment }}"</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--taupe);">No customer reviews published yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Availability Checker + Booking Request Form -->
+    <aside id="book-now" style="display:flex; flex-direction:column; gap:20px; position:sticky; top:92px;">
+      <!-- Daily Availability Card -->
+      <div class="card" style="padding:22px;">
+        <h3 style="font-size:1.3rem; margin-bottom:8px;">Daily Availability Checker</h3>
+        <p style="font-size:0.82rem; color:var(--dark-brown-soft); margin-top:0;">
+          Maximum <strong>{{ max_shoots_per_day }} confirmed shoots per day</strong>. Cancelled &amp; rejected requests do not consume capacity.
+        </p>
+
+        <form method="GET" action="{{ url_for('photographer_profile', photographer_id=photographer.photographer_id) }}" style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="date" name="check_date" value="{{ check_date }}" min="{{ today_iso }}" />
+          <button type="submit" class="btn btn-secondary btn-sm">Check</button>
+        </form>
+
+        <div style="padding:12px; border-radius:var(--radius-sm); background:var(--ivory); border:1px solid var(--border-soft);">
+          <div style="font-size:0.84rem; margin-bottom:4px;">Date: <strong>{{ check_date|in_date }}</strong></div>
+          {% if is_blocked_on_date %}
+            <span class="badge badge-rejected">Unavailable (Blocked by Photographer)</span>
+          {% elif date_fully_booked %}
+            <span class="badge badge-rejected">Fully Booked ({{ confirmed_on_date }}/{{ max_shoots_per_day }} confirmed)</span>
+          {% else %}
+            <span class="badge badge-confirmed">
+              Available &middot; {{ max_shoots_per_day - confirmed_on_date }} of {{ max_shoots_per_day }} slot(s) open
+            </span>
+          {% endif %}
+        </div>
+
+        {% if availability_map %}
+          <div style="margin-top:14px;">
+            <div style="font-size:0.8rem; color:var(--taupe); margin-bottom:6px;">Upcoming Booked / Blocked Dates:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              {% for d, info in availability_map.items()|sort %}
+                <span class="badge {% if info.is_full or info.blocked %}badge-rejected{% else %}badge-pending{% endif %}">
+                  {{ d|in_date }}:
+                  {% if info.blocked %}Blocked{% elif info.is_full %}Full (3/3){% else %}{{ info.confirmed }}/3{% endif %}
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Booking Request Form -->
+      <div class="card" style="padding:24px;">
+        <h3 style="font-size:1.4rem; margin-bottom:6px;">Request a Booking</h3>
+        <p style="font-size:0.84rem; color:var(--taupe); margin-top:0; margin-bottom:16px;">
+          No online payment required. Submit your request and receive SNS &amp; dashboard status updates.
+        </p>
+
+        {% if current_user and session.get('user_role') == 'customer' %}
+          <form method="POST" action="{{ url_for('create_booking', photographer_id=photographer.photographer_id) }}">
+            <div class="form-group">
+              <label for="bk_cat">Event Category</label>
+              <select id="bk_cat" name="event_category" required>
+                {% for cat in event_categories %}
+                  <option value="{{ cat }}" {% if cat in photographer.specializations %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bk_style">Preferred Photography Style</label>
+              <select id="bk_style" name="photography_style">
+                {% for st in photographer.styles %}
+                  <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+                {% for st in photography_styles %}
+                  {% if st not in photographer.styles %}
+                    <option value="{{ st }}">{{ st }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bk_loc">Event City / Venue Location</label>
+              <input id="bk_loc" type="text" name="event_location" value="{{ photographer.location }}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk_date">Required Date</label>
+              <input id="bk_date" type="date" name="event_date" value="{{ check_date }}" min="{{ today_iso }}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk_duration">Package Duration</label>
+              <select id="bk_duration" name="duration_hours" required>
+                <option value="4">4-Hour Session — {{ photographer.price_4hr|inr }}</option>
+                <option value="9">9-Hour Session — {{ photographer.price_9hr|inr }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bk_notes">Ceremony / Shoot Notes</label>
+              <textarea id="bk_notes" name="notes" rows="3" placeholder="Timing, venue details, or specific shots you want captured..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;" {% if date_fully_booked %}onclick="return confirm('The selected preview date is currently full/blocked. Submit only if you changed the Required Date above.');"{% endif %}>
+              Send Booking Request
+            </button>
+          </form>
+        {% elif current_user %}
+          <p style="font-size:0.88rem; color:var(--dark-brown-soft);">
+            You are signed in as <strong>{{ session.get('user_role')|capitalize }}</strong>. Switch to a Customer account to submit booking requests.
+          </p>
+          <a href="{{ url_for('login', role='customer') }}" class="btn btn-secondary" style="width:100%;">Customer Login</a>
+        {% else %}
+          <p style="font-size:0.88rem; color:var(--dark-brown-soft);">
+            Sign in or register as a Customer to send a booking request to <span class="person-name">{{ photographer.name }}</span>.
+          </p>
+          <div style="display:flex; gap:10px; flex-direction:column;">
+            <a href="{{ url_for('login', role='customer', next=request.path) }}" class="btn btn-primary">Customer Login to Book</a>
+            <a href="{{ url_for('register', role='customer') }}" class="btn btn-outline">Create Customer Account</a>
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="photoLightbox" class="lightbox" onclick="if(event.target === this) closeLightbox()">
+  <div class="lightbox-inner">
+    <img id="lbImg" src="" alt="Portfolio Preview" />
+    <div style="padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h3 id="lbTitle" style="margin:0; font-size:1.2rem;"></h3>
+        <span id="lbCat" style="font-size:0.82rem; color:var(--taupe);"></span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeLightbox()">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function openLightbox(url, title, cat) {
+    const lb = document.getElementById('photoLightbox');
+    const img = document.getElementById('lbImg');
+    delete img.dataset.fallbackApplied;
+    img.onerror = function () { cmFallbackImg(img, title); };
+    img.src = url;
+    document.getElementById('lbTitle').textContent = title || 'Portfolio Capture';
+    document.getElementById('lbCat').textContent = cat || '';
+    lb.classList.add('open');
+  }
+
+  function closeLightbox() {
+    document.getElementById('photoLightbox').classList.remove('open');
+  }
+</script>
+{% endblock %}

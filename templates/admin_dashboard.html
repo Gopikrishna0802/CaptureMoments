@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Top Banner -->
+    <div class="card" style="padding:26px; margin-bottom:26px; background:linear-gradient(135deg, rgba(232,220,207,0.68), rgba(216,195,165,0.45));">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="eyebrow">Platform Administration</span>
+          <h1 style="font-size:2.1rem; margin-bottom:4px;">CaptureMoments Admin Dashboard</h1>
+          <p style="margin:0; font-size:0.88rem; color:var(--dark-brown-soft);">
+            Manage customers, photographers, bookings, review moderation, contact enquiries, and AWS service health.
+          </p>
+        </div>
+        <div style="font-size:0.84rem; text-align:right;">
+          <div>Admin Desk: <strong>{{ admin_contact.mobile }}</strong></div>
+          <div>{{ admin_contact.email }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Customers</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.9rem; font-weight:700;">{{ stats.customers }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Photographers</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.9rem; font-weight:700;">{{ stats.photographers }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Bookings ({{ stats.confirmed_bookings }} Confirmed)</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.9rem; font-weight:700;">{{ stats.bookings }}</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <span style="font-size:0.8rem; color:var(--taupe);">Reviews / Open Enquiries</span>
+        <div style="font-family:'Playfair Display', serif; font-size:1.9rem; font-weight:700;">{{ stats.reviews }} / {{ stats.open_enquiries }}</div>
+      </div>
+    </div>
+
+    <!-- AWS Integration Status -->
+    <div class="card" style="padding:20px; margin-bottom:26px;">
+      <h2 style="font-size:1.35rem; margin-bottom:12px;">AWS Integration &amp; Runtime Status</h2>
+      <div class="grid-4" style="font-size:0.84rem;">
+        <div style="padding:12px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft);">
+          <strong style="display:block; color:var(--taupe);">Amazon DynamoDB</strong>
+          <span>{{ aws_status.dynamodb }}</span>
+        </div>
+        <div style="padding:12px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft);">
+          <strong style="display:block; color:var(--taupe);">Amazon SNS</strong>
+          <span>{{ aws_status.sns }}</span>
+        </div>
+        <div style="padding:12px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft);">
+          <strong style="display:block; color:var(--taupe);">Amazon CloudWatch Logs</strong>
+          <span>{{ aws_status.cloudwatch }}</span>
+        </div>
+        <div style="padding:12px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border-soft);">
+          <strong style="display:block; color:var(--taupe);">IAM &amp; Region</strong>
+          <span>IAM Role Chain &middot; {{ aws_status.region }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Enquiries -->
+    <div class="card" style="padding:24px; margin-bottom:26px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">Contact Enquiries ({{ enquiries|length }})</h2>
+      {% if enquiries %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>From</th>
+                <th>Role</th>
+                <th>Subject &amp; Message</th>
+                <th>Received</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in enquiries %}
+                <tr>
+                  <td>
+                    <strong class="person-name">{{ e.name }}</strong>
+                    <div style="font-size:0.78rem; color:var(--taupe);">{{ e.email }}</div>
+                  </td>
+                  <td><span class="badge">{{ e.role }}</span></td>
+                  <td style="max-width:340px;">
+                    <strong>{{ e.subject }}</strong>
+                    <div style="font-size:0.82rem; color:var(--dark-brown-soft);">{{ e.message }}</div>
+                  </td>
+                  <td style="font-size:0.8rem;">{{ e.created_at }}</td>
+                  <td><span class="badge">{{ e.status }}</span></td>
+                  <td>
+                    <form method="POST" action="{{ url_for('admin_update_enquiry', enquiry_id=e.enquiry_id) }}" style="display:flex; gap:6px; align-items:center;">
+                      <select name="status" style="padding:5px 8px; font-size:0.8rem; width:auto;">
+                        <option value="New" {% if e.status == 'New' %}selected{% endif %}>New</option>
+                        <option value="In Progress" {% if e.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Resolved" {% if e.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                      </select>
+                      <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--taupe); margin:0;">No enquiries submitted yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Review Moderation -->
+    <div class="card" style="padding:24px; margin-bottom:26px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">Review Moderation ({{ reviews|length }})</h2>
+      {% if reviews %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Photographer</th>
+                <th>Rating &amp; Feedback</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Moderation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in reviews %}
+                <tr>
+                  <td class="person-name">{{ r.customer_name }}</td>
+                  <td class="person-name">{{ r.photographer_name }}</td>
+                  <td style="max-width:340px;">
+                    <span style="color:#b88635;">★ {{ r.rating }}/5</span>
+                    {% if r.is_demo %}<span class="badge badge-demo" style="margin-left:6px;">Demo</span>{% endif %}
+                    <div style="font-size:0.82rem; color:var(--dark-brown-soft);">"{{ r.comment }}"</div>
+                  </td>
+                  <td>{{ r.review_date|in_date }}</td>
+                  <td><span class="badge {% if r.status == 'Hidden' %}badge-hidden{% else %}badge-confirmed{% endif %}">{{ r.status }}</span></td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <form method="POST" action="{{ url_for('admin_moderate_review', review_id=r.review_id, action='approve') }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">Approve</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin_moderate_review', review_id=r.review_id, action='hide') }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Hide</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin_moderate_review', review_id=r.review_id, action='delete') }}"
+                            onsubmit="return confirm('Permanently delete this review?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bookings Management -->
+    <div class="card" style="padding:24px; margin-bottom:26px;">
+      <h2 style="font-size:1.5rem; margin-bottom:14px;">All Platform Bookings ({{ bookings|length }})</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Photographer</th>
+              <th>Event &amp; Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Admin Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td style="font-size:0.78rem;">{{ b.booking_id }}</td>
+                <td class="person-name">{{ b.customer_name }}<div style="font-size:0.75rem; color:var(--taupe);">{{ b.customer_mobile }}</div></td>
+                <td class="person-name">{{ b.photographer_name }}</td>
+                <td>{{ b.event_category }} &middot; <strong>{{ b.event_date|in_date }}</strong><div style="font-size:0.75rem; color:var(--taupe);">{{ b.event_location }} ({{ b.duration_hours }}h)</div></td>
+                <td>{{ b.package_price|inr }}</td>
+                <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_update_booking', booking_id=b.booking_id) }}" style="display:flex; gap:6px; align-items:center;">
+                    <select name="status" style="padding:5px 8px; font-size:0.8rem; width:auto;">
+                      {% for st in ['Pending', 'Confirmed', 'Completed', 'Rejected', 'Cancelled'] %}
+                        <option value="{{ st }}" {% if b.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Photographers & Customers -->
+    <div class="grid-2" style="align-items:start;">
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:12px;">Photographers ({{ photographers|length }})</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>City &amp; Pricing</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in photographers %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('photographer_profile', photographer_id=p.photographer_id) }}" class="person-name" style="text-decoration:underline; font-weight:600;">
+                      {{ p.name }} {{ p.gender|gender_symbol }}
+                    </a>
+                    <div style="font-size:0.75rem; color:var(--taupe);">{{ p.email }}</div>
+                  </td>
+                  <td style="font-size:0.82rem;">{{ p.location }}<br />4h: {{ p.price_4hr|inr }}</td>
+                  <td>
+                    <span class="badge {% if p.is_active %}badge-confirmed{% else %}badge-rejected{% endif %}">
+                      {{ 'Active' if p.is_active else 'Suspended' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <form method="POST" action="{{ url_for('admin_toggle_photographer', photographer_id=p.photographer_id) }}">
+                        <button type="submit" class="btn btn-outline btn-sm">{{ 'Suspend' if p.is_active else 'Activate' }}</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin_delete_photographer', photographer_id=p.photographer_id) }}"
+                            onsubmit="return confirm('Delete photographer profile?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:12px;">Customers ({{ customers|length }})</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>City</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in customers %}
+                <tr>
+                  <td class="person-name">{{ c.name }}{% if c.is_demo %} <span class="badge badge-demo">Demo</span>{% endif %}</td>
+                  <td style="font-size:0.8rem;">{{ c.email or 'Mobile-only account' }}<br />{{ c.mobile }}</td>
+                  <td>{{ c.city or 'India' }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('admin_delete_customer', customer_id=c.customer_id) }}"
+                          onsubmit="return confirm('Delete customer account?');">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

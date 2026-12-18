@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Concierge &amp; Support</span>
+      <h1 class="section-title">Contact CaptureMoments</h1>
+      <p class="section-subtitle">
+        Whether you are a family planning a celebration or a photographer joining our studio collective, reach our administrator directly.
+      </p>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Admin Direct Contact Card -->
+      <div class="card" style="padding:30px; background:linear-gradient(135deg, rgba(232,220,207,0.6), rgba(232,207,194,0.4));">
+        <h2 style="font-size:1.65rem; margin-bottom:10px;">Administrator Contact Desk</h2>
+        <p style="color:var(--dark-brown-soft); margin-bottom:22px;">
+          Speak directly with our platform coordinator for booking assistance, studio onboarding, or review support.
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="padding:16px; border-radius:var(--radius-md); background:var(--card-bg); border:1px solid var(--border-soft);">
+            <span style="font-size:0.78rem; color:var(--taupe); display:block;">Administrator Mobile (Click to Call)</span>
+            <a href="tel:{{ admin_contact.mobile_href }}" style="font-size:1.22rem; font-weight:600; color:var(--dark-brown); display:inline-flex; align-items:center; gap:8px; margin-top:4px;">
+              📞 {{ admin_contact.mobile }}
+            </a>
+            <div style="margin-top:8px;">
+              <a href="tel:{{ admin_contact.mobile_href }}" class="btn btn-primary btn-sm">Call Now</a>
+            </div>
+          </div>
+
+          <div style="padding:16px; border-radius:var(--radius-md); background:var(--card-bg); border:1px solid var(--border-soft);">
+            <span style="font-size:0.78rem; color:var(--taupe); display:block;">Administrator Email (Click to Email)</span>
+            <a href="mailto:{{ admin_contact.email }}" style="font-size:1.05rem; font-weight:600; color:var(--dark-brown); display:inline-flex; align-items:center; gap:8px; margin-top:4px; word-break:break-all;">
+              ✉ {{ admin_contact.email }}
+            </a>
+            <div style="margin-top:8px;">
+              <a href="mailto:{{ admin_contact.email }}" class="btn btn-secondary btn-sm">Send Email</a>
+            </div>
+          </div>
+
+          <div style="padding:14px 16px; border-radius:var(--radius-md); background:rgba(252,249,245,0.75); border:1px solid var(--border-soft); font-size:0.86rem;">
+            <div><strong>Support Hours:</strong> {{ admin_contact.support_hours }}</div>
+            <div><strong>Operations Hub:</strong> {{ admin_contact.office_city }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Enquiry Form -->
+      <div class="card" style="padding:30px;">
+        <h2 style="font-size:1.65rem; margin-bottom:8px;">Send an Enquiry</h2>
+        <p style="font-size:0.88rem; color:var(--taupe); margin-top:0; margin-bottom:20px;">
+          Your enquiry is saved securely for Administrator review.
+        </p>
+
+        <form method="POST" action="{{ url_for('contact') }}">
+          <div class="form-group">
+            <label for="c_name">Your Name</label>
+            <input id="c_name" type="text" name="name"
+                   value="{{ current_user.name if current_user else '' }}"
+                   placeholder="Enter your full name" required />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="c_email">Email Address</label>
+              <input id="c_email" type="email" name="email"
+                     value="{{ current_user.email if current_user else '' }}"
+                     placeholder="you@example.in" required />
+            </div>
+
+            <div class="form-group">
+              <label for="c_role">Your Role</label>
+              <select id="c_role" name="role">
+                <option value="Customer" {% if session.get('user_role') == 'customer' %}selected{% endif %}>Customer</option>
+                <option value="Photographer" {% if session.get('user_role') == 'photographer' %}selected{% endif %}>Photographer</option>
+                <option value="Visitor">Visitor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="c_subject">Subject</label>
+            <input id="c_subject" type="text" name="subject" placeholder="e.g., Wedding Photography Assistance or Profile Help" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c_message">Message</label>
+            <textarea id="c_message" name="message" rows="5" placeholder="Write your question, shoot requirement, or feedback..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Enquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
